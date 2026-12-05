@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="nl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d1728"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon-192.png">
 <title>Trading Simulator</title>
 <style>
 :root{--bg:#0b1220;--panel:#111c2e;--panel2:#16243a;--line:#26364e;--muted:#91a2ba;--text:#edf3fb;--green:#20c997;--red:#ff667a;--blue:#6ea8fe}
@@ -145,4 +145,9 @@ setInterval(()=>{stocks.forEach(s=>{
  s.day=s.price/defs.find(d=>d.id===s.id).price-1;
  s.history.push(s.price);if(s.history.length>90)s.history.shift()
  });render()},3000);
-</script></body></html>
+</script><script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+}
+</script>
+</body></html>
