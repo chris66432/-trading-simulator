@@ -82,6 +82,23 @@ const defs=[
 ];
 let stocks=defs.map(x=>({...x,history:[x.price],day:0}));
 let cash=5, holdings={}, transactions=[], selected='AAPL', startValue=10;
+ function saveGame(){
+  localStorage.setItem('tradingSave',JSON.stringify({
+    cash,holdings,transactions,selected,stocks
+  }));
+}
+
+function loadGame(){
+  const saved=localStorage.getItem('tradingSave');
+  if(!saved) return;
+  const data=JSON.parse(saved);
+  cash=data.cash;
+  holdings=data.holdings;
+  transactions=data.transactions;
+  selected=data.selected;
+  stocks=data.stocks;
+}
+loadGame();
 const euro=n=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(n);
 const pct=n=>(n>=0?'+':'')+(n*100).toFixed(2).replace('.',',')+'%';
 const get=id=>stocks.find(s=>s.id===id);
