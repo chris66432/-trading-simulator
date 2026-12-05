@@ -169,7 +169,7 @@ document.getElementById('buy').onclick=()=>trade('KOOP');
 document.getElementById('sell').onclick=()=>trade('VERKOOP');
 document.getElementById('asset').onchange=e=>{selected=e.target.value;render()};
 document.getElementById('qty').oninput=()=>{let q=Number(document.getElementById('qty').value)||0;document.getElementById('estimate').textContent='Geschatte orderwaarde: '+euro(q*get(selected).price)};
-document.getElementById('reset').onclick=()=>{if(confirm('Weet je zeker dat je opnieuw wilt beginnen?')){cash=5;holdings={};transactions=[];render();toast('Simulator opnieuw gestart.')}};
+document.getElementById('reset').onclick=()=>{if(confirm('nee onthuoden opslaan')){cash=10;holdings={};transactions=[];render();toast('Simulator opnieuw gestart.')}};
 render();
 setInterval(()=>{stocks.forEach(s=>{
  // Snellere oefenbeurs: koersen bewegen in euro's, niet alleen met een paar cent.
