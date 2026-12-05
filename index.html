@@ -178,7 +178,7 @@ setInterval(()=>{stocks.forEach(s=>{
  s.price=Math.max(0.50,s.price+move);
  s.day=s.price/defs.find(d=>d.id===s.id).price-1;
  s.history.push(s.price);if(s.history.length>90)s.history.shift()
- });render()},3000);
+ });savegame();render()},3000);
 </script><script>
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
