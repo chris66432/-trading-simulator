@@ -81,7 +81,7 @@ const defs=[
  {id:'AMZN',name:'Amazon',price:9.00,vol:.014}
 ];
 let stocks=defs.map(x=>({...x,history:[x.price],day:0}));
-let cash=5, holdings={}, transactions=[], selected='AAPL', startValue=5;
+let cash=5, holdings={}, transactions=[], selected='AAPL', startValue=10;
 const euro=n=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(n);
 const pct=n=>(n>=0?'+':'')+(n*100).toFixed(2).replace('.',',')+'%';
 const get=id=>stocks.find(s=>s.id===id);
