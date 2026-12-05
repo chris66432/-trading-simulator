@@ -52,9 +52,9 @@ select,input{width:100%;background:#0b1525;border:1px solid var(--line);border-r
 <div class="wrap">
 <h1>Marktoverzicht</h1><div class="sub">Oefen met een fictieve portefeuille · koersen bewegen automatisch</div>
 <section class="grid">
- <div class="card"><div class="label">Portefeuillewaarde</div><div class="big" id="total">€ 10,00</div><div class="small" id="totalchange">Startwaarde</div></div>
- <div class="card"><div class="label">Beschikbaar saldo</div><div class="big" id="cash">€10,00</div><div class="small">Fictief geld</div></div>
- <div class="card"><div class="label">Totaal rendement</div><div class="big" id="pnl">€ 10,00</div><div class="small" id="pnlpct">0,00% sinds start</div></div>
+ <div class="card"><div class="label">Portefeuillewaarde</div><div class="big" id="total">€ 5,00</div><div class="small" id="totalchange">Startwaarde</div></div>
+ <div class="card"><div class="label">Beschikbaar saldo</div><div class="big" id="cash">€5,00</div><div class="small">Fictief geld</div></div>
+ <div class="card"><div class="label">Totaal rendement</div><div class="big" id="pnl">€ 5,00</div><div class="small" id="pnlpct">0,00% sinds start</div></div>
  <div class="card"><div class="label">Aandelen in bezit</div><div class="big" id="positions">0</div><div class="small">Verschillende posities</div></div>
 </section>
 <div class="main">
@@ -169,11 +169,11 @@ document.getElementById('buy').onclick=()=>trade('KOOP');
 document.getElementById('sell').onclick=()=>trade('VERKOOP');
 document.getElementById('asset').onchange=e=>{selected=e.target.value;render()};
 document.getElementById('qty').oninput=()=>{let q=Number(document.getElementById('qty').value)||0;document.getElementById('estimate').textContent='Geschatte orderwaarde: '+euro(q*get(selected).price)};
-document.getElementById('reset').onclick=()=>{if(confirm('nee onthuoden opslaan')){cash=10;holdings={};transactions=[];render();toast('Simulator opnieuw gestart.')}};
+document.getElementById('reset').onclick=()=>{if(confirm('weet je zeker dat je opnieuw wil?')){cash=5;holdings={};transactions=[];render();toast('Simulator opnieuw gestart.')}};
 render();
 setInterval(()=>{stocks.forEach(s=>{
  // Snellere oefenbeurs: koersen bewegen in euro's, niet alleen met een paar cent.
- let move=(Math.random()-.5)*1.60; // gewone beweging: ongeveer -€0,80 tot +€5,00
+ let move=(Math.random()-.5)*1.60; // gewone beweging: ongeveer -€0,80 tot +€0,80
  if(Math.random()<0.12) move+=(Math.random()-.5)*2.40; // soms een grotere koerssprong
  s.price=Math.max(0.50,s.price+move);
  s.day=s.price/defs.find(d=>d.id===s.id).price-1;
