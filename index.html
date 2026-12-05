@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trading Simulator</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c2e;--panel2:#16243a;--line:#26364e;--muted:#91a2ba;--text:#edf3fb;--green:#20c997;--red:#ff667a;--blue:#6ea8fe}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,Segoe UI,Arial,sans-serif}
+header{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#0d1728;position:sticky;top:0;z-index:2}
+.brand{font-size:18px;font-weight:800;letter-spacing:.3px}.brand span{color:var(--green)}.tag{color:var(--muted);font-size:12px;margin-left:12px}
+.status{color:var(--green);font-size:12px}.wrap{max-width:1250px;margin:26px auto;padding:0 20px}
+h1{font-size:23px;margin:0 0 5px}.sub{color:var(--muted);margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px}
+.card{padding:17px}.label{color:var(--muted);font-size:12px}.big{font-size:25px;font-weight:750;margin:8px 0 3px;font-variant-numeric:tabular-nums}.small{font-size:12px;color:var(--muted)}
+.pos{color:var(--green)!important}.neg{color:var(--red)!important}
+.main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);gap:14px;margin-top:14px}
+.panel{padding:18px}.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.panel h2{font-size:15px;margin:0}
+.pills{display:flex;gap:6px}.pill{border:1px solid var(--line);background:var(--panel2);color:var(--muted);padding:6px 9px;border-radius:7px;font-size:11px}
+canvas{width:100%;height:230px;display:block}
+.marketlist{display:flex;flex-direction:column;gap:0}.stock{display:grid;grid-template-columns:1fr auto;align-items:center;padding:13px 0;border-top:1px solid var(--line);cursor:pointer}.stock:first-child{border-top:0}.stock.selected .ticker{color:var(--blue)}
+.ticker{font-weight:700}.company{font-size:11px;color:var(--muted);margin-top:3px}.quote{text-align:right;font-variant-numeric:tabular-nums}.price{font-weight:700}.change{font-size:11px;margin-top:3px}
+.tradegrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}
+select,input{width:100%;background:#0b1525;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px;font:inherit}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.btn{border:0;border-radius:8px;padding:11px;font-weight:750;cursor:pointer;color:#06131b}.buy{background:var(--green)}.sell{background:#ff7184;color:#260811}.btn:active{transform:translateY(1px)}
+.note{color:var(--muted);font-size:11px;line-height:1.5;margin-top:12px}
+.lower{margin-top:14px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:500}td{font-variant-numeric:tabular-nums}
+.footer{color:var(--muted);font-size:11px;text-align:center;margin:20px 0 30px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#20324a;border:1px solid #3b5272;padding:11px 16px;border-radius:9px;display:none;z-index:5}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.main{grid-template-columns:1fr}header{padding:0 15px}.tag{display:none}}
+@media(max-width:440px){.wrap{padding:0 12px}.grid{gap:8px}.card{padding:12px}.big{font-size:20px}.panel{padding:13px}}
+</style></head>
+<body>
+<header><div><span class="brand">◈ Market<span>Desk</span></span><span class="tag">PAPER TRADING</span></div><div class="status">● SIMULATIEMARKT ACTIEF</div></header>
+<div class="wrap">
+<h1>Marktoverzicht</h1><div class="sub">Oefen met een fictieve portefeuille · koersen bewegen automatisch</div>
+<section class="grid">
+ <div class="card"><div class="label">Portefeuillewaarde</div><div class="big" id="total">€ 5,00</div><div class="small" id="totalchange">Startwaarde</div></div>
+ <div class="card"><div class="label">Beschikbaar saldo</div><div class="big" id="cash">€ 5,00</div><div class="small">Fictief geld</div></div>
+ <div class="card"><div class="label">Totaal rendement</div><div class="big" id="pnl">€ 0,00</div><div class="small" id="pnlpct">0,00% sinds start</div></div>
+ <div class="card"><div class="label">Aandelen in bezit</div><div class="big" id="positions">0</div><div class="small">Verschillende posities</div></div>
+</section>
+<div class="main">
+ <section class="panel">
+  <div class="panelhead"><h2 id="charttitle">Apple · AAPL</h2><div class="pills"><span class="pill">LIVE SIMULATIE</span><span class="pill" id="lasttick">—</span></div></div>
+  <canvas id="chart" width="900" height="300"></canvas>
+  <div class="small" style="margin-top:8px">Fictieve koers in euro · update iedere 3 seconden · grotere koersbewegingen</div>
+ </section>
+ <section class="panel">
+  <div class="panelhead"><h2>Markt watchlist</h2><span class="small">EUR</span></div>
+  <div class="marketlist" id="stocks"></div>
+ </section>
+</div>
+<div class="main">
+ <section class="panel">
+  <div class="panelhead"><h2>Order plaatsen</h2><span class="small" id="selectedprice">—</span></div>
+  <div class="tradegrid">
+   <div class="field"><label>Aandeel</label><select id="asset"></select></div>
+   <div class="field"><label>Aantal aandelen</label><input id="qty" type="number" min="0.001" step="0.001" value="0.1"></div>
+  </div>
+  <div class="small" id="estimate">Geschatte orderwaarde: —</div>
+  <div class="actions" style="margin-top:12px"><button class="btn buy" id="buy">Kopen</button><button class="btn sell" id="sell">Verkopen</button></div>
+  <div class="note">Dit is een oefenomgeving. Je koopt en verkoopt alleen virtuele aandelen. De prijzen zijn willekeurig gesimuleerd en zijn geen echte of actuele beurskoersen.</div>
+ </section>
+ <section class="panel">
+  <div class="panelhead"><h2>Mijn portefeuille</h2><span class="small">Marktwaarde</span></div>
+  <div class="tablewrap"><table><thead><tr><th>Aandeel</th><th>Aantal</th><th>Waarde</th></tr></thead><tbody id="holdings"></tbody></table></div>
+ </section>
+</div>
+<section class="panel lower">
+ <div class="panelhead"><h2>Recente transacties</h2><button class="pill" id="reset" style="cursor:pointer">Opnieuw beginnen</button></div>
+ <div class="tablewrap"><table><thead><tr><th>Tijd</th><th>Actie</th><th>Aandeel</th><th>Aantal</th><th>Koers</th><th>Bedrag</th></tr></thead><tbody id="history"><tr><td colspan="6" class="small">Nog geen transacties.</td></tr></tbody></table></div>
+</section>
+<div class="footer">Trading Simulator Simulator · Alleen voor educatief gebruik · Geen echte orders of live marktdata</div>
+</div><div class="toast" id="toast"></div>
+<script>
+const defs=[
+ {id:'AAPL',name:'Apple',price:10.00,vol:.010},
+ {id:'NVDA',name:'Nvidia',price:15.00,vol:.018},
+ {id:'MSFT',name:'Microsoft',price:12.00,vol:.009},
+ {id:'TSLA',name:'Tesla',price:8.00,vol:.025},
+ {id:'AMZN',name:'Amazon',price:9.00,vol:.014}
+];
+let stocks=defs.map(x=>({...x,history:[x.price],day:0}));
+let cash=5, holdings={}, transactions=[], selected='AAPL', startValue=5;
+const euro=n=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(n);
+const pct=n=>(n>=0?'+':'')+(n*100).toFixed(2).replace('.',',')+'%';
+const get=id=>stocks.find(s=>s.id===id);
+function toast(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2300)}
+function totalValue(){return cash+stocks.reduce((a,s)=>a+(holdings[s.id]||0)*s.price,0)}
+function render(){
+ let total=totalValue(), pnl=total-startValue;
+ document.getElementById('total').textContent=euro(total);
+ document.getElementById('cash').textContent=euro(cash);
+ document.getElementById('pnl').textContent=(pnl>=0?'+':'')+euro(pnl);
+ document.getElementById('pnl').className='big '+(pnl>=0?'pos':'neg');
+ document.getElementById('pnlpct').textContent=pct(pnl/startValue)+' sinds start';
+ document.getElementById('totalchange').textContent=pct(pnl/startValue)+' totaal rendement';
+ let held=stocks.filter(s=>(holdings[s.id]||0)>0.0000001);
+ document.getElementById('positions').textContent=held.length;
+ document.getElementById('stocks').innerHTML=stocks.map(s=>`<div class="stock ${s.id===selected?'selected':''}" data-id="${s.id}"><div><div class="ticker">${s.id}</div><div class="company">${s.name}</div></div><div class="quote"><div class="price">${euro(s.price)}</div><div class="change ${s.day>=0?'pos':'neg'}">${pct(s.day)}</div></div></div>`).join('');
+ document.querySelectorAll('.stock').forEach(el=>el.onclick=()=>{selected=el.dataset.id;document.getElementById('asset').value=selected;render()});
+ document.getElementById('asset').innerHTML=stocks.map(s=>`<option value="${s.id}">${s.name} (${s.id})</option>`).join('');
+ document.getElementById('asset').value=selected;
+ document.getElementById('selectedprice').textContent=euro(get(selected).price);
+ document.getElementById('estimate').textContent='Geschatte orderwaarde: '+euro((Number(document.getElementById('qty').value)||0)*get(selected).price);
+ document.getElementById('holdings').innerHTML=held.length?held.map(s=>`<tr><td><b>${s.id}</b> <span class="small">${s.name}</span></td><td>${holdings[s.id].toFixed(3)}</td><td>${euro(holdings[s.id]*s.price)}</td></tr>`).join(''):'<tr><td colspan="3" class="small">Je hebt nog geen aandelen.</td></tr>';
+ document.getElementById('history').innerHTML=transactions.length?transactions.slice().reverse().slice(0,12).map(t=>`<tr><td>${t.time}</td><td class="${t.action==='KOOP'?'pos':'neg'}">${t.action}</td><td>${t.id}</td><td>${t.qty.toFixed(3)}</td><td>${euro(t.price)}</td><td>${euro(t.amount)}</td></tr>`).join(''):'<tr><td colspan="6" class="small">Nog geen transacties.</td></tr>';
+ document.getElementById('lasttick').textContent=new Date().toLocaleTimeString('nl-NL');
+ draw();
+}
+function trade(action){
+ let id=document.getElementById('asset').value, qty=Number(document.getElementById('qty').value), s=get(id), amount=qty*s.price;
+ if(!Number.isFinite(qty)||qty<=0){toast('Vul een geldig aantal in.');return}
+ if(action==='KOOP'&&amount>cash+1e-8){toast('Niet genoeg saldo voor deze aankoop.');return}
+ if(action==='VERKOOP'&&qty>(holdings[id]||0)+1e-8){toast('Je hebt niet genoeg aandelen om te verkopen.');return}
+ if(action==='KOOP'){cash-=amount;holdings[id]=(holdings[id]||0)+qty}
+ else{cash+=amount;holdings[id]-=qty;if(holdings[id]<1e-8)holdings[id]=0}
+ transactions.push({time:new Date().toLocaleTimeString('nl-NL'),action,id,qty,price:s.price,amount});
+ toast(action==='KOOP'?'Aankoop uitgevoerd (simulatie).':'Verkoop uitgevoerd (simulatie).');render();
+}
+function draw(){
+ const c=document.getElementById('chart'),ctx=c.getContext('2d'),s=get(selected),w=c.width,h=c.height;
+ ctx.clearRect(0,0,w,h);ctx.strokeStyle='#26364e';ctx.lineWidth=1;
+ for(let i=0;i<5;i++){let y=20+i*(h-45)/4;ctx.beginPath();ctx.moveTo(48,y);ctx.lineTo(w-10,y);ctx.stroke()}
+ let vals=s.history, min=Math.min(...vals)*.985,max=Math.max(...vals)*1.015;if(max===min)max=min+1;
+ ctx.fillStyle='#91a2ba';ctx.font='13px Arial';
+ for(let i=0;i<5;i++){let v=max-i*(max-min)/4;ctx.fillText('€'+v.toFixed(2),3,25+i*(h-45)/4)}
+ ctx.beginPath();vals.forEach((v,i)=>{let x=48+i*(w-62)/Math.max(1,vals.length-1),y=20+(max-v)/(max-min)*(h-45);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});
+ ctx.strokeStyle='#20c997';ctx.lineWidth=3;ctx.stroke();
+ let last=vals[vals.length-1],ly=20+(max-last)/(max-min)*(h-45),lx=w-14;
+ ctx.beginPath();ctx.arc(lx,ly,5,0,Math.PI*2);ctx.fillStyle='#20c997';ctx.fill();
+ ctx.fillStyle='#edf3fb';ctx.font='bold 14px Arial';ctx.fillText('€'+s.price.toFixed(2),w-105,ly-12);
+}
+document.getElementById('buy').onclick=()=>trade('KOOP');
+document.getElementById('sell').onclick=()=>trade('VERKOOP');
+document.getElementById('asset').onchange=e=>{selected=e.target.value;render()};
+document.getElementById('qty').oninput=()=>{let q=Number(document.getElementById('qty').value)||0;document.getElementById('estimate').textContent='Geschatte orderwaarde: '+euro(q*get(selected).price)};
+document.getElementById('reset').onclick=()=>{if(confirm('Weet je zeker dat je opnieuw wilt beginnen?')){cash=5;holdings={};transactions=[];render();toast('Simulator opnieuw gestart.')}};
+render();
+setInterval(()=>{stocks.forEach(s=>{
+ // Snellere oefenbeurs: koersen bewegen in euro's, niet alleen met een paar cent.
+ let move=(Math.random()-.5)*1.60; // gewone beweging: ongeveer -€0,80 tot +€0,80
+ if(Math.random()<0.12) move+=(Math.random()-.5)*2.40; // soms een grotere koerssprong
+ s.price=Math.max(0.50,s.price+move);
+ s.day=s.price/defs.find(d=>d.id===s.id).price-1;
+ s.history.push(s.price);if(s.history.length>90)s.history.shift()
+ });render()},3000);
+</script></body></html>
