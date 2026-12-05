@@ -99,7 +99,7 @@ const defs=[
  {id:'AMZN',name:'Amazon',price:9.00,vol:.014}
 ];
 let stocks=defs.map(x=>({...x,history:[x.price],day:0}));
-let cash=5, holdings={}, transactions=[], selected='AAPL', startValue=10;
+let cash=10, holdings={}, transactions=[], selected='AAPL', startValue=10;
  function saveGame(){
   localStorage.setItem('tradingSave',JSON.stringify({
     cash,holdings,transactions,selected,stocks
@@ -173,7 +173,7 @@ document.getElementById('reset').onclick=()=>{if(confirm('Weet je zeker dat je o
 render();
 setInterval(()=>{stocks.forEach(s=>{
  // Snellere oefenbeurs: koersen bewegen in euro's, niet alleen met een paar cent.
- let move=(Math.random()-.5)*1.60; // gewone beweging: ongeveer -€0,80 tot +€0,80
+ let move=(Math.random()-.5)*1.60; // gewone beweging: ongeveer -€0,80 tot +€5,00
  if(Math.random()<0.12) move+=(Math.random()-.5)*2.40; // soms een grotere koerssprong
  s.price=Math.max(0.50,s.price+move);
  s.day=s.price/defs.find(d=>d.id===s.id).price-1;
