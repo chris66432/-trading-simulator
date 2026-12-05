@@ -1,4 +1,22 @@
-<!doctype html>
+<!doctype html>function saveGame() {
+  localStorage.setItem('tradingGame', JSON.stringify({
+    cash: cash,
+    holdings: holdings,
+    transactions: transactions
+  }));
+}
+
+function loadGame() {
+  const saved = localStorage.getItem('tradingGame');
+
+  if (saved) {
+    const data = JSON.parse(saved);
+
+    cash = data.cash;
+    holdings = data.holdings;
+    transactions = data.transactions;
+  }
+}
 <html lang="nl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d1728"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon-192.png">
